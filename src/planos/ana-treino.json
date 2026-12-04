@@ -1,9 +1,9 @@
 {
   "opengym_plan": 1,
   "exported": "2026-11-10",
-  "name": "Ana · emagrecer e firmar braço",
+  "name": "Ana · treino",
   "unit": "kg",
-  "_": "Montado no Ritmo pra Ana (1,68 m, 82 kg, objetivo: perder gordura, braço incluso; vitamina D baixa). Treinos curtos, cabem nos 40 min entre a aula e o estágio. Começa leve: carga em que as 2 últimas repetições custam, sem perder a forma. Quando fechar o topo da faixa em todas as séries, sobe a carga.",
+  "_": "Montado no Ritmo pra Ana. Treinos curtos, cabem nos 40 min entre a aula e o estágio. Começa leve: carga em que as 2 últimas repetições custam, sem perder a forma. Quando fechar o topo da faixa em todas as séries, sobe a carga.",
   "week": {
     "1": [
       "A"

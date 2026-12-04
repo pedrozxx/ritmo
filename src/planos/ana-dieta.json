@@ -1,5 +1,5 @@
 {
-  "_": "Dieta da Ana montada no Ritmo, não por nutricionista. Alvo de uns 1.700 kcal e 120 g de proteína por dia, pra emagrecer sem passar fome (1,68 m, 82 kg, 4 treinos e pilates na semana). Calorias e proteína de cada opção são estimativas de tabela (TACO), arredondadas. horaPorDia muda o horário em dias específicos (0=SEG): segunda o café é às 5h no caminho, quarta o jantar é depois do treino, quinta é em Belém antes do ônibus.",
+  "_": "Dieta da Ana montada no Ritmo, não por nutricionista. Calorias e proteína de cada opção são estimativas de tabela (TACO), arredondadas. horaPorDia muda o horário em dias específicos (0=SEG): segunda o café é às 5h no caminho, quarta o jantar é depois do treino, quinta é em Belém antes do ônibus.",
   "totaisDoDia": {
     "prot": 120,
     "kcal": 1700
