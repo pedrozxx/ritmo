@@ -1277,4 +1277,17 @@ assert.equal(ICS.avisosDoPerfil({ nome: 'Ana', listas: {} }, '2026-11-11').event
   assert.equal(P.planoInicial('pedro', pedro), pedro, 'perfil sem plano não é mexido');
 }
 
+// A casca (.shell, .app) nunca leva transform no CSS: na .shell ele vira o bloco de
+// contenção dos filhos fixos, e no .app o framer-motion escreve o dele por cima. De
+// 06/11 a 07/12/2026 isso deixou o app com 260 px no notebook.
+{
+  // sem comentário (ele entraria no seletor), e só a própria casca, não um filho dela;
+  // translate, scale, rotate, filter e perspective criam o mesmo bloco de contenção
+  const css = readFileSync(new URL('./app.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const [, sel, corpo] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (sel.split(',').some(s => /\.(shell|app)(?![-\w])[^\s>+~]*$/.test(s.trim())))
+      assert.doesNotMatch(corpo, /(^|[;\s-])(transform|translate|scale|rotate|filter|perspective)\s*:/i, `${sel.trim()} com transform`);
+  }
+}
+
 console.log('ok — todas as regras do Ritmo passaram');
