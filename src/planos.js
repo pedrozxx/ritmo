@@ -54,6 +54,20 @@ export function comPlano(s, id, { soVazio = false } = {}) {
 /* primeira abertura do perfil depois que o plano existe: aplica uma vez */
 export function planoInicial(id, s) {
   const marca = D.PLANO_INICIAL[id];
-  if (!marca || !PLANOS[id] || (s.aplicados || []).includes(marca)) return s;
-  return { ...comPlano(s, id, { soVazio: true }), aplicados: [...(s.aplicados || []), marca] };
+  if (!marca || !PLANOS[id]) return s;
+  if (!(s.aplicados || []).includes(marca)) s = { ...comPlano(s, id, { soVazio: true }), aplicados: [...(s.aplicados || []), marca] };
+  return recadosDeHoje(id, s);
+}
+
+/* Recado do plano que mudou depois de aplicado (07/12/2026). Nenhuma tela edita recado,
+   então a lista salva que é a do plano com um recado diferente vira a de hoje, uma vez.
+   Lista importada de outro plano, ou fora do formato, fica como está. */
+const RECADOS = 'recados-v2';  // mudou recado no plano de novo? troque a marca (recados-v3)
+function recadosDeHoje(id, s) {
+  if ((s.aplicados || []).includes(RECADOS)) return s;
+  const plano = Di.importarPlanoDieta(PLANOS[id].dieta).orientacoes;
+  const meus = s.listas.orientacoes;
+  const igual = (a, b) => !!a && !!b && a.hora === b.hora && a.titulo === b.titulo && a.texto === b.texto;
+  const velha = Array.isArray(meus) && meus.length === plano.length && plano.filter((o, i) => !igual(o, meus[i])).length === 1;
+  return { ...s, aplicados: [...(s.aplicados || []), RECADOS], ...(velha ? { listas: { ...s.listas, orientacoes: plano } } : {}) };
 }
