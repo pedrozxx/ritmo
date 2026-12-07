@@ -371,10 +371,29 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webki
 .btn-ghost{width:100%;height:46px;border-radius:14px;background:var(--surface-2);color:var(--ink-2);font-weight:600;font-size:14px}
 .btn-ghost.danger{color:var(--rose);background:var(--rose-soft)}
 
-/* o aparelho é um iPhone, mas no desktop não vale esticar tudo */
+/* Telas largas (DESIGN.md, "Layout por largura"). Nada aqui toca o celular.
+   A casca não leva transform: com ele, a .shell vira o bloco de contenção dos
+   filhos fixos, e de 06/11 a 07/12/2026 o app saía com 260 px no notebook. */
+.colunas{display:contents}
 @media (min-width:620px){
-  .app, .shell{max-width:520px;left:50%;transform:translateX(-50%)}
-  .app{box-shadow:0 0 0 1px var(--line)}
+  .appbar,.scroll{padding-inline:max(20px,calc((100% - 640px) / 2))}
+  .sheet{max-width:560px;margin-inline:auto}
+  .fab{right:max(20px,calc((100% - 640px) / 2))}
+}
+/* notebook: menu fixo à esquerda e os cartões em duas colunas que fluem
+   (o 1024 também está em LARGO, App.jsx; o 264 é a largura da .drawer) */
+@media (min-width:1024px){
+  .app{left:264px;box-shadow:-1px 0 0 var(--line)}
+  .appbar .icon-btn{display:none}
+  .drawer[inert]{opacity:.5}
+  .appbar,.scroll{padding-inline:max(28px,calc((100% - 1120px) / 2))}
+  .fab{right:max(28px,calc((100% - 1120px) / 2))}
+  .colunas{display:block;columns:2;column-gap:14px}
+  .colunas>*{break-inside:avoid;margin-bottom:14px}
+  /* cabeçalho e cartão comprido ocupam as duas; no treino, os exercícios ficam lado a lado */
+  .colunas>.largo{column-span:all}
+  .treino{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;align-items:start}
+  .treino>:not(.alto){grid-column:1/-1}
 }
 
 /* ============ rotina hora a hora ============ */

@@ -1,6 +1,7 @@
 /* Check das regras do Ritmo: rotina, sequência, ciclo, dieta, estágio,
    dinheiro, metas e o CRUD das listas. `npm run check`. Sem framework. */
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
 import * as D from './store.js';
 import * as T from './treino.js';
 import * as Di from './dieta.js';
@@ -1251,6 +1252,42 @@ assert.equal(ICS.avisosDoPerfil({ nome: 'Ana', listas: {} }, '2026-11-11').event
   assert.equal(P.planoInicial('ana', D.perfilApagado('ana', 'Ana')).listas.habitos.length, 0);
   // o botão de Ajustes substitui tudo
   assert.ok(P.comPlano(cheio, 'ana').listas.habitos.length > 1);
+
+  // O repositório e o site são públicos: plano pronto não carrega dado de saúde nem
+  // medida do corpo de ninguém. Termos genéricos de propósito: a lista não conta o caso.
+  const planos = readdirSync(new URL('./planos/', import.meta.url)).filter(f => f.endsWith('.json'));
+  assert.ok(planos.length >= 3, 'achou os planos');
+  for (const arq of planos) {
+    const txt = readFileSync(new URL(`./planos/${arq}`, import.meta.url), 'utf8');
+    assert.doesNotMatch(txt, /exame|laudo|diagn[oó]stic|m[eé]dic[oa]s?\b|\bimc\b|\b1,\d{2} ?m\b|\baltura\b/i, `${arq} publica dado de saúde`);
+  }
+
+  // Recado do plano que mudou depois de aplicado: a lista salva que é a do plano com um
+  // recado diferente vira a de hoje, uma vez; lista de outro plano ou fora do formato fica.
+  const doPlano = Di.importarPlanoDieta(P.PLANOS.ana.dieta).orientacoes;
+  const marcado = { ...D.novoPerfil('Ana'), aplicados: [D.PLANO_INICIAL.ana] };
+  const comRecados = o => ({ ...marcado, listas: { ...marcado.listas, orientacoes: o } });
+  const velho = comRecados([{ ...doPlano[0], titulo: 'Antigo', texto: 'recado antigo' }, ...doPlano.slice(1)]);
+  const novo = P.planoInicial('ana', velho);
+  assert.deepEqual(novo.listas.orientacoes, doPlano, 'a lista antiga do plano vira a de hoje');
+  assert.equal(P.planoInicial('ana', novo), novo, 'roda uma vez só');
+  for (const estranho of [{}, 3, 'x', null, [null], [{ titulo: 'De outro plano', texto: 'importado' }]])
+    assert.deepEqual(P.planoInicial('ana', comRecados(estranho)).listas.orientacoes, estranho, 'lista de fora fica como está');
+  const pedro = D.novoPerfil('Pedro');
+  assert.equal(P.planoInicial('pedro', pedro), pedro, 'perfil sem plano não é mexido');
+}
+
+// A casca (.shell, .app) nunca leva transform no CSS: na .shell ele vira o bloco de
+// contenção dos filhos fixos, e no .app o framer-motion escreve o dele por cima. De
+// 06/11 a 07/12/2026 isso deixou o app com 260 px no notebook.
+{
+  // sem comentário (ele entraria no seletor), e só a própria casca, não um filho dela;
+  // translate, scale, rotate, filter e perspective criam o mesmo bloco de contenção
+  const css = readFileSync(new URL('./app.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const [, sel, corpo] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (sel.split(',').some(s => /\.(shell|app)(?![-\w])[^\s>+~]*$/.test(s.trim())))
+      assert.doesNotMatch(corpo, /(^|[;\s-])(transform|translate|scale|rotate|filter|perspective)\s*:/i, `${sel.trim()} com transform`);
+  }
 }
 
 console.log('ok — todas as regras do Ritmo passaram');

@@ -814,7 +814,7 @@ function Academia({ s, a }) {
         </p>
       </Card>
 
-      <Card>
+      <Card className={treinoHoje ? 'largo treino' : ''}>
         <Head titulo={ehHoje ? 'Treino de hoje' : `Treino de ${D.DIAS_SEMANA[D.diaIdx(verDia)]}`}
           chave={treinoHoje ? null : 'exercicios'} rotulo="Exercícios" a={a}
           extra={<>
@@ -1682,7 +1682,7 @@ function Metas({ s, a }) {
   const c = D.ciclo(s);
   return (
     <>
-      <Card style={{ background: 'transparent', boxShadow: 'none', padding: '2px 4px' }}>
+      <Card className="largo" style={{ background: 'transparent', boxShadow: 'none', padding: '2px 4px' }}>
         <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: 'var(--ink-3)' }}>
           Cada meta fica ancorada numa fase do ciclo. Você está no{' '}
           <b style={{ color: 'var(--lilac)' }}>dia {c.dia}, fase {c.fase.nome}</b>.

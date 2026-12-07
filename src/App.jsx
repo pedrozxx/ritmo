@@ -23,6 +23,20 @@ const MENU = [
 const TITULO = Object.fromEntries(MENU.map(([id, nome]) => [id, nome]));
 const EMPURRA = 236;  // quanto o menu empurra a tela, em px
 
+/* notebook: o menu fica fixo à esquerda; o mesmo 1024 do @media de app.css */
+const LARGO = '(min-width: 1024px)';
+function useLargo() {
+  const [largo, setLargo] = useState(() => typeof matchMedia === 'function' && matchMedia(LARGO).matches);
+  useEffect(() => {
+    const m = matchMedia(LARGO);
+    const h = () => setLargo(m.matches);
+    h();  // a largura pode ter mudado entre o render e a assinatura
+    m.addEventListener('change', h);
+    return () => m.removeEventListener('change', h);
+  }, []);
+  return largo;
+}
+
 const mesAtual = () => {
   const t = new Date().toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
   return t.charAt(0).toUpperCase() + t.slice(1);
@@ -71,6 +85,8 @@ export default function App() {
   const [folha, setFolha] = useState(null);
   const [gestor, setGestor] = useState(null);
   const [pulo, setPulo] = useState(0);
+  const largo = useLargo();
+  const modal = folha || gestor ? '' : undefined;  // atributo inert: folha aberta prende o foco nela
 
   useEffect(() => { if (perfil && s) D.salvarPerfil(perfil, s); }, [s, perfil]);
   useEffect(() => {
@@ -121,6 +137,8 @@ export default function App() {
   const raio = useTransform(x, [0, EMPURRA], [0, 42]);
   const sombra = useTransform(x, [0, EMPURRA], [0, 1]);
   useEffect(() => { animate(x, menu ? EMPURRA : 0, SUAVE); }, [menu, x]);
+  /* a janela que alarga fecha o empurrão na hora, até no meio de um arrasto: o menu já está ali */
+  useEffect(() => { if (largo) { setMenu(false); x.jump(0); } }, [largo, x]);
 
   const trocarPerfil = id => {
     D.escolherPerfil(id);
@@ -209,7 +227,8 @@ export default function App() {
     <Anim.Provider value={s.anim}>
       <MotionConfig reducedMotion={s.anim ? 'never' : 'always'}>
         <div className="shell">
-          <nav className="drawer" aria-label="Menu lateral">
+          {/* no notebook o menu fixo fica ao lado da folha, não atrás: entra no inert também */}
+          <nav className="drawer" aria-label="Menu lateral" inert={modal}>
             <div className="perfis" role="group" aria-label="Quem está usando">
               {D.PERFIS.map(p => {
                 const ativo = p.id === perfil;
@@ -225,7 +244,7 @@ export default function App() {
             <p className="drawer-sub">
               Dia {c.dia} de {D.CICLO_DIAS} · {seq === 0 ? 'sem sequência ainda' : `${seq} ${seq === 1 ? 'dia' : 'dias'} seguidos`}
             </p>
-            <motion.div className="nav" animate={menu ? 'show' : 'hide'}
+            <motion.div className="nav" animate={menu || largo ? 'show' : 'hide'}
               variants={{ hide: {}, show: { transition: { staggerChildren: .034, delayChildren: .06 } } }}>
               {/* Joelho só existe pra quem importou um plano de treino — o perfil
                   que não tem plano nem vê a aba */}
@@ -244,9 +263,10 @@ export default function App() {
 
           <motion.div className="app"
             style={{ x, scale, borderRadius: raio }}
-            drag={folha || gestor ? false : 'x'} dragDirectionLock dragElastic={.05} dragMomentum={false}
+            drag={largo || folha || gestor ? false : 'x'} dragDirectionLock dragElastic={.05} dragMomentum={false}
             dragConstraints={{ left: 0, right: EMPURRA }}
             onDragEnd={(_, i) => {
+              if (largo) return;  // a janela alargou no meio do arrasto: o efeito do largo já zerou o x
               const abrir = menu
                 ? !(i.offset.x < -70 || i.velocity.x < -400)
                 : (i.offset.x > 90 || i.velocity.x > 400);
@@ -254,7 +274,7 @@ export default function App() {
               animate(x, abrir ? EMPURRA : 0, SUAVE);   // encaixa mesmo se o estado não mudou
             }}>
 
-            <header className="appbar">
+            <header className="appbar" inert={modal}>
               <motion.button className="icon-btn" onClick={() => setMenu(m => !m)}
                 aria-label="Abrir menu lateral" aria-expanded={menu} whileTap={{ scale: .92 }}>
                 <Ico n="menu" s={20} w={1.9} />
@@ -272,9 +292,9 @@ export default function App() {
             </header>
 
             <AnimatePresence mode="wait" initial={false}>
-              <motion.div key={tela} className="scroll" variants={LISTA} initial="hide" animate="show"
+              <motion.div key={tela} className="scroll" inert={modal} variants={LISTA} initial="hide" animate="show"
                 exit={{ opacity: 0, y: -8, transition: { duration: .16 } }}>
-                <Tela s={s} a={a} />
+                <div className="colunas"><Tela s={s} a={a} /></div>
               </motion.div>
             </AnimatePresence>
 
